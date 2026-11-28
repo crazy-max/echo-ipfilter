@@ -37,8 +37,8 @@ jobs:
       fail-fast: false
       matrix:
         go:
-          - "1.24"
-          - "1.25"
+          - "1.25" # renovate: go-matrix=0
+          - "1.24" # renovate: go-matrix=1
     steps:
       -
         name: Checkout
@@ -55,7 +55,7 @@ jobs:
           GO_VERSION: ${{ matrix.go }}
       -
         name: Upload coverage
-        if: ${{ matrix.go == '1.25' }}
+        if: ${{ strategy.job-index == 0 }} # Upload from the newest Go line.
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
           directory: ${{ env.DESTDIR }}/coverage

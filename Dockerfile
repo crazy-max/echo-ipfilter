@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
+# renovate: datasource=docker depName=golang versioning=docker
 ARG GO_VERSION="1.25"
+# renovate: datasource=github-releases depName=golangci/golangci-lint
 ARG GOLANGCI_LINT_VERSION="v2.1.6"
 
 FROM golangci/golangci-lint:${GOLANGCI_LINT_VERSION}-alpine AS golangci-lint

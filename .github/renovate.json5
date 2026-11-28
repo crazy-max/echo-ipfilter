@@ -5,7 +5,7 @@
     "helpers:pinGitHubActionDigestsToSemver",
     "helpers:githubDigestChangelogs"
   ],
-  "enabledManagers": ["gomod", "github-actions"],
+  "enabledManagers": ["gomod", "github-actions", "custom.regex"],
   "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
   "env": {
     "GOFLAGS": "-mod=mod -modcacherw"
@@ -20,14 +20,56 @@
   "labels": ["kind/dependencies", "bot"],
   "semanticCommits": "disabled",
   "commitMessagePrefix": "deps{{#if isVulnerabilityAlert}}(security){{/if}}:",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/test.yml"],
+      "matchStrings": ["- \"(?<currentValue>[0-9]+\\.[0-9]+)\" # renovate: go-matrix=(?<packageName>[01])"],
+      "depNameTemplate": "go/matrix-{{packageName}}",
+      "datasourceTemplate": "custom.go-matrix",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["**/*Dockerfile*"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*ARG[ \\t]+\\w+=\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    }
+  ],
+  "customDatasources": {
+    "go-matrix": {
+      "defaultRegistryUrlTemplate": "https://go.dev/dl/?mode=json&include=all",
+      // Rank distinct stable Go lines newest first. Each matrix slot gets one line.
+      "transformTemplates": [
+        "( \
+          $lines := $distinct($[stable = true].$match(version, /^go([0-9]+\\.[0-9]+)/).groups[0]); \
+          $sorted := $lines^(>$number($split($, '.')[0]), >$number($split($, '.')[1])); \
+          $assert($count($sorted) >= 2, 'Need two stable Go release lines'); \
+          {'releases': [{'version': $sorted[{{packageName}}]}], 'sourceUrl': 'https://go.dev/dl/'} \
+        )"
+      ]
+    }
+  },
   "packageRules": [
     {
       "matchManagers": ["gomod"],
       "commitMessagePrefix": "deps(go{{#if isVulnerabilityAlert}},security{{/if}}):"
     },
     {
-      "matchManagers": ["github-actions"],
+      "matchFileNames": ["**/*Dockerfile*"],
+      "commitMessagePrefix": "deps(dockerfile{{#if isVulnerabilityAlert}},security{{/if}}):"
+    },
+    {
+      "matchFileNames": [".github/workflows/**"],
       "commitMessagePrefix": "deps(ci{{#if isVulnerabilityAlert}},security{{/if}}):"
+    },
+    {
+      "matchDatasources": ["custom.go-matrix"],
+      "groupName": "Go test matrix",
+      // The Go download feed does not include release timestamps.
+      "minimumReleaseAge": null,
+      "separateMajorMinor": false
     },
     {
       "matchUpdateTypes": ["major", "minor", "patch"],
