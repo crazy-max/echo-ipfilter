@@ -21,7 +21,7 @@ env:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       -
         name: Lint
@@ -30,7 +30,7 @@ jobs:
           targets: lint
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       GO111MODULE: on
     strategy:
