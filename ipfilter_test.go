@@ -13,7 +13,7 @@ import (
 
 func TestMiddleware(t *testing.T) {
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 	req.RemoteAddr = "10.0.0.1"
 	res := httptest.NewRecorder()
 	c := e.NewContext(req, res)
@@ -131,7 +131,7 @@ func TestMiddlewareWithConfig(t *testing.T) {
 		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			e := echo.New()
-			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 			req.RemoteAddr = tt.ip
 			res := httptest.NewRecorder()
 			c := e.NewContext(req, res)

@@ -1,6 +1,6 @@
 module github.com/crazy-max/echo-ipfilter
 
-go 1.24.0
+go 1.26.0
 
 require (
 	github.com/jpillora/ipfilter v1.4.0
