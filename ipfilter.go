@@ -2,12 +2,11 @@ package ipfilter
 
 import (
 	"fmt"
-	"net"
 	"net/http"
 
 	"github.com/jpillora/ipfilter"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 // Config defines the config for IPFilter middleware.
@@ -44,7 +43,6 @@ func Middleware() echo.MiddlewareFunc {
 }
 
 // MiddlewareWithConfig returns an IPFilter middleware with config.
-// See: `IPFilter()`.
 func MiddlewareWithConfig(config Config) echo.MiddlewareFunc {
 	// Defaults
 	if config.Skipper == nil {
@@ -62,17 +60,13 @@ func MiddlewareWithConfig(config Config) echo.MiddlewareFunc {
 		config.CreatedFilter(filter)
 	}
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
+		return func(c *echo.Context) error {
 			if config.Skipper(c) {
 				return next(c)
 			}
 			ip := c.RealIP()
 			if ip == "" {
-				var err error
-				ip, _, err = net.SplitHostPort(c.Request().RemoteAddr)
-				if err != nil {
-					return echo.NewHTTPError(http.StatusBadRequest, err.Error())
-				}
+				return echo.NewHTTPError(http.StatusBadRequest, "missing client IP address")
 			}
 			if !filter.Allowed(ip) {
 				return echo.NewHTTPError(http.StatusForbidden, fmt.Sprintf("IP address %s not allowed", ip))

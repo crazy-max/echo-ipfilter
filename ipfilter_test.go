@@ -8,7 +8,7 @@ import (
 
 	ipfilter "github.com/crazy-max/echo-ipfilter/v2"
 	jpillorafilter "github.com/jpillora/ipfilter"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestMiddlewareInvalidRemoteAddr(t *testing.T) {
@@ -16,13 +16,13 @@ func TestMiddlewareInvalidRemoteAddr(t *testing.T) {
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 	req.RemoteAddr = "invalid"
 	res := httptest.NewRecorder()
-	c := e.NewContext(req, res)
-	h := ipfilter.Middleware()(func(c echo.Context) error {
-		return c.NoContent(http.StatusOK)
+	e.Use(ipfilter.Middleware())
+	e.GET("/", func(c *echo.Context) error {
+		return c.NoContent(http.StatusNoContent)
 	})
-	err := h(c)
-	if httpErr, ok := err.(*echo.HTTPError); !ok || httpErr.Code != http.StatusBadRequest {
-		t.Fatalf("got %v, want HTTP 400", err)
+	e.ServeHTTP(res, req)
+	if res.Code != http.StatusBadRequest {
+		t.Fatalf("got status %d, want %d", res.Code, http.StatusBadRequest)
 	}
 }
 
@@ -31,7 +31,7 @@ func TestMiddlewareWithConfig(t *testing.T) {
 		name   string
 		config ipfilter.Config
 		ip     string
-		err    error
+		err    *echo.HTTPError
 	}{
 		{
 			name: "allowed bare peer IP",
@@ -120,7 +120,7 @@ func TestMiddlewareWithConfig(t *testing.T) {
 			err: nil,
 		},
 		{
-			name: "dynamically allowed by whitelist",
+			name: "dynamically blocked",
 			config: ipfilter.Config{
 				WhiteList: []string{
 					"10.1.2.0/24", // will be dynamically blocked
@@ -144,19 +144,60 @@ func TestMiddlewareWithConfig(t *testing.T) {
 			req.Header.Set("X-Forwarded-For", "198.51.100.1")
 			res := httptest.NewRecorder()
 			c := e.NewContext(req, res)
-			h := ipfilter.MiddlewareWithConfig(tt.config)(func(c echo.Context) error {
+			h := ipfilter.MiddlewareWithConfig(tt.config)(func(c *echo.Context) error {
 				return c.NoContent(http.StatusOK)
 			})
+			err := h(c)
+			if tt.err == nil {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				return
+			}
+			if got, ok := err.(*echo.HTTPError); !ok || got.Code != tt.err.Code || got.Message != tt.err.Message {
+				t.Fatalf("got %v, want %v", err, tt.err)
+			}
+		})
+	}
+}
 
-			switch err := h(c); err.(type) {
-			case nil:
-				if tt.err != nil {
-					t.Errorf("expected error %v, got nil", tt.err)
-				}
-			case *echo.HTTPError:
-				if tt.err.Error() != err.Error() {
-					t.Errorf("expected error %v, got %v", tt.err, err)
-				}
+func TestClientIP(t *testing.T) {
+	cases := []struct {
+		name      string
+		extractor echo.IPExtractor
+		want      int
+	}{
+		{
+			name: "default uses peer",
+			want: http.StatusForbidden,
+		},
+		{
+			name:      "configured client IP",
+			extractor: func(*http.Request) string { return "192.0.2.2" },
+			want:      http.StatusNoContent,
+		},
+		{
+			name:      "empty extractor result",
+			extractor: func(*http.Request) string { return "" },
+			want:      http.StatusBadRequest,
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			e := echo.New()
+			e.IPExtractor = tt.extractor
+			e.Use(ipfilter.MiddlewareWithConfig(ipfilter.Config{
+				WhiteList:      []string{"192.0.2.2"},
+				BlockByDefault: true,
+			}))
+			e.GET("/", func(c *echo.Context) error { return c.NoContent(http.StatusNoContent) })
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+			req.RemoteAddr = "192.0.2.1:1234"
+			req.Header.Set("X-Forwarded-For", "192.0.2.2")
+			res := httptest.NewRecorder()
+			e.ServeHTTP(res, req)
+			if res.Code != tt.want {
+				t.Fatalf("got status %d, want %d", res.Code, tt.want)
 			}
 		})
 	}
