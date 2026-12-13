@@ -11,17 +11,18 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-func TestMiddleware(t *testing.T) {
+func TestMiddlewareInvalidRemoteAddr(t *testing.T) {
 	e := echo.New()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-	req.RemoteAddr = "10.0.0.1"
+	req.RemoteAddr = "invalid"
 	res := httptest.NewRecorder()
 	c := e.NewContext(req, res)
 	h := ipfilter.Middleware()(func(c echo.Context) error {
 		return c.NoContent(http.StatusOK)
 	})
-	if err := h(c); err == nil {
-		t.Error("expected error, got nil")
+	err := h(c)
+	if httpErr, ok := err.(*echo.HTTPError); !ok || httpErr.Code != http.StatusBadRequest {
+		t.Fatalf("got %v, want HTTP 400", err)
 	}
 }
 
@@ -32,6 +33,14 @@ func TestMiddlewareWithConfig(t *testing.T) {
 		ip     string
 		err    error
 	}{
+		{
+			name: "allowed bare peer IP",
+			config: ipfilter.Config{
+				WhiteList:      []string{"192.0.2.1"},
+				BlockByDefault: true,
+			},
+			ip: "192.0.2.1",
+		},
 		{
 			name: "blocked with whitelist",
 			config: ipfilter.Config{
@@ -132,6 +141,7 @@ func TestMiddlewareWithConfig(t *testing.T) {
 			e := echo.New()
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 			req.RemoteAddr = tt.ip
+			req.Header.Set("X-Forwarded-For", "198.51.100.1")
 			res := httptest.NewRecorder()
 			c := e.NewContext(req, res)
 			h := ipfilter.MiddlewareWithConfig(tt.config)(func(c echo.Context) error {
