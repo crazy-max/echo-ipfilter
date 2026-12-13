@@ -31,14 +31,15 @@ jobs:
 
   test:
     runs-on: ubuntu-26.04
-    env:
-      GO111MODULE: on
+    permissions:
+      contents: read # same as global permissions
+      id-token: write # for Codecov authentication
     strategy:
       fail-fast: false
       matrix:
         go:
-          - "1.25" # renovate: go-matrix=0
-          - "1.24" # renovate: go-matrix=1
+          - "1.27" # renovate: go-matrix=0
+          - "1.26" # renovate: go-matrix=1
     steps:
       -
         name: Checkout
@@ -59,4 +60,5 @@ jobs:
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
           directory: ${{ env.DESTDIR }}/coverage
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
+          disable_file_fixes: true # needed for Go language https://docs.codecov.com/docs/fixing-reports
