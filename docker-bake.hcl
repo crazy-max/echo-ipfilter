@@ -10,6 +10,10 @@ group "default" {
   targets = ["test"]
 }
 
+group "validate" {
+  targets = ["lint", "gopls-analyze"]
+}
+
 target "test" {
   target = "test-coverage"
   output = ["${DESTDIR}/coverage"]
@@ -21,4 +25,9 @@ target "test" {
 target "lint" {
   target = "lint"
   output = ["type=cacheonly"]
+}
+
+target "gopls-analyze" {
+  inherits = ["lint"]
+  target = "gopls-analyze"
 }
