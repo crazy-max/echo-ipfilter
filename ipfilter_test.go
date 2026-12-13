@@ -8,7 +8,7 @@ import (
 
 	ipfilter "github.com/crazy-max/echo-ipfilter"
 	jpillorafilter "github.com/jpillora/ipfilter"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestMiddlewareInvalidRemoteAddr(t *testing.T) {

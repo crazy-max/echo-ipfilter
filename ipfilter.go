@@ -6,8 +6,8 @@ import (
 	"net/http"
 
 	"github.com/jpillora/ipfilter"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 // Config defines the config for IPFilter middleware.
