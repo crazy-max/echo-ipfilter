@@ -17,7 +17,16 @@ Middleware that provides ipfilter support for [echo](https://echo.labstack.com) 
 go get github.com/crazy-max/echo-ipfilter
 ```
 
-## Example
+## Usage
+
+This example allows requests from `10.1.1.0/24` and `10.1.2.0/24`. Requests
+from other addresses, including localhost, receive HTTP 403.
+
+> [!IMPORTANT]
+> By default, Echo uses the connection peer's IP. Behind a reverse proxy,
+> configure Echo's `IPExtractor` for your trusted proxies so the middleware
+> filters on the client's IP. See Echo's
+> [IP address guide](https://echo.labstack.com/guide/ip-address/).
 
 ```go
 package main
@@ -27,14 +36,12 @@ import (
 
 	ipfilter "github.com/crazy-max/echo-ipfilter"
 	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
 )
 
 func main() {
 	e := echo.New()
 
 	e.Use(ipfilter.MiddlewareWithConfig(ipfilter.Config{
-		Skipper: middleware.DefaultSkipper,
 		WhiteList: []string{
 			"10.1.1.0/24",
 			"10.1.2.0/24",
