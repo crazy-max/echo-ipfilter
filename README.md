@@ -9,12 +9,13 @@
 
 ## About
 
-Middleware that provides ipfilter support for [echo](https://echo.labstack.com) framework backed by [jpillora/ipfilter](https://github.com/jpillora/ipfilter).
+IP filtering middleware for [Echo](https://echo.labstack.com), backed by
+[jpillora/ipfilter](https://github.com/jpillora/ipfilter).
 
 ## Installation
 
 ```
-go get github.com/crazy-max/echo-ipfilter
+go get github.com/crazy-max/echo-ipfilter/v2
 ```
 
 ## Usage
@@ -32,10 +33,11 @@ from other addresses, including localhost, receive HTTP 403.
 package main
 
 import (
+	"log"
 	"net/http"
 
-	ipfilter "github.com/crazy-max/echo-ipfilter"
-	"github.com/labstack/echo/v4"
+	ipfilter "github.com/crazy-max/echo-ipfilter/v2"
+	"github.com/labstack/echo/v5"
 )
 
 func main() {
@@ -49,11 +51,13 @@ func main() {
 		BlockByDefault: true,
 	}))
 
-	e.GET("/", func(c echo.Context) error {
+	e.GET("/", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "Hello, World!\n")
 	})
 
-	e.Logger.Fatal(e.Start(":1323"))
+	if err := e.Start(":1323"); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
