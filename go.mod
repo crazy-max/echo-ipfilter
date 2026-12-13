@@ -1,4 +1,4 @@
-module github.com/crazy-max/echo-ipfilter
+module github.com/crazy-max/echo-ipfilter/v2
 
 go 1.26.0
 

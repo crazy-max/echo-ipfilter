@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	ipfilter "github.com/crazy-max/echo-ipfilter"
+	ipfilter "github.com/crazy-max/echo-ipfilter/v2"
 	jpillorafilter "github.com/jpillora/ipfilter"
 	"github.com/labstack/echo/v4"
 )

@@ -14,7 +14,7 @@ Middleware that provides ipfilter support for [echo](https://echo.labstack.com) 
 ## Installation
 
 ```
-go get github.com/crazy-max/echo-ipfilter
+go get github.com/crazy-max/echo-ipfilter/v2
 ```
 
 ## Usage
@@ -34,7 +34,7 @@ package main
 import (
 	"net/http"
 
-	ipfilter "github.com/crazy-max/echo-ipfilter"
+	ipfilter "github.com/crazy-max/echo-ipfilter/v2"
 	"github.com/labstack/echo/v4"
 )
 
