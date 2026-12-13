@@ -128,7 +128,6 @@ func TestMiddlewareWithConfig(t *testing.T) {
 	}
 
 	for _, tt := range cases {
-		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			e := echo.New()
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
