@@ -46,8 +46,6 @@ func Middleware() echo.MiddlewareFunc {
 // MiddlewareWithConfig returns an IPFilter middleware with config.
 // See: `IPFilter()`.
 func MiddlewareWithConfig(config Config) echo.MiddlewareFunc {
-	var err error
-
 	// Defaults
 	if config.Skipper == nil {
 		config.Skipper = DefaultConfig.Skipper
@@ -70,6 +68,7 @@ func MiddlewareWithConfig(config Config) echo.MiddlewareFunc {
 			}
 			ip := c.RealIP()
 			if ip == "" {
+				var err error
 				ip, _, err = net.SplitHostPort(c.Request().RemoteAddr)
 				if err != nil {
 					return echo.NewHTTPError(http.StatusBadRequest, err.Error())
