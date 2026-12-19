@@ -3,7 +3,7 @@ module github.com/crazy-max/echo-ipfilter/v2
 go 1.26.0
 
 require (
-	github.com/jpillora/ipfilter v1.5.18
+	github.com/jpillora/ipfilter v1.5.19
 	github.com/labstack/echo/v5 v5.5.0
 )
 
