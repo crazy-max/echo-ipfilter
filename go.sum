@@ -1,8 +1,8 @@
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
-github.com/jpillora/ipfilter v1.5.18 h1:iDtfC7dFUEsAMiV3rW0czw5NLwxp3JCe2W01IEYWcWA=
-github.com/jpillora/ipfilter v1.5.18/go.mod h1:fmQ7avHhcNRGGY76KJB1/DfLAIL0TFtosps40p2K1e8=
+github.com/jpillora/ipfilter v1.5.20 h1:GJ1awYQvIYDvgs8EOzyv4xkvDbTYIbSBgPMnVjruv4s=
+github.com/jpillora/ipfilter v1.5.20/go.mod h1:fmQ7avHhcNRGGY76KJB1/DfLAIL0TFtosps40p2K1e8=
 github.com/labstack/echo/v5 v5.5.0 h1:3mlGw+kJEznZopzztRx+7nAQ/yuv/4IUxCgHyafDEjU=
 github.com/labstack/echo/v5 v5.5.0/go.mod h1:4iEGNQiPPZnkfYpNR/L6fINd3NLiGWUD5+eBotFALas=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
